@@ -12,6 +12,22 @@
   const EMAILJS_NOTIFICATION_TEMPLATE_ID = 'template_vht5ms3';
   const EMAILJS_AUTOREPLY_TEMPLATE_ID = 'template_0o8id6g';
   const CONTACT_EMAIL = 'vaitheeshwaran375@gmail.com';
+  const GA_MEASUREMENT_ID = 'G-VNH3JM4SQY';
+
+  const analyticsConfigured = /^G-[A-Z0-9]+$/i.test(GA_MEASUREMENT_ID);
+  if (analyticsConfigured) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_MEASUREMENT_ID);
+
+    const analyticsScript = document.createElement('script');
+    analyticsScript.async = true;
+    analyticsScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`;
+    document.head.append(analyticsScript);
+  }
 
   const emailJsConfigured = EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_NOTIFICATION_TEMPLATE_ID;
   if (emailJsConfigured && window.emailjs) {
@@ -25,6 +41,18 @@
   // ---- Footer year -------------------------------------------
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
+
+  // ---- Resume download tracking ------------------------------
+  if (analyticsConfigured) {
+    $$('a[download]').forEach(link => {
+      link.addEventListener('click', () => {
+        window.gtag('event', 'resume_download', {
+          file_name: new URL(link.href).pathname.split('/').pop(),
+          transport_type: 'beacon'
+        });
+      });
+    });
+  }
 
   // ---- Mobile navigation -------------------------------------
   const toggle = $('#nav-toggle');
